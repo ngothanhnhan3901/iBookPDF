@@ -7,11 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Đọc PDF</title>
+<title>Lật Trang</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ee5a6f'/%3E%3Cpath d='M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Inter:wght@400;600&family=Lexend:wght@400;600&family=Literata:wght@400;700&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--fg:#1c1c1e;--mut:#8e8e93;--bar:rgba(255,255,255,.74);--bd:rgba(0,0,0,.12);--acc:#0a84ff;--fs:19px;--ps:.6;--ff:'Merriweather',Georgia,serif;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#8e8e93;--bar:rgba(255,255,255,.74);--bd:rgba(0,0,0,.12);--acc:#0a84ff;--fs:19px;--ps:.6;--ff:'Merriweather',Georgia,serif;--lh:1.7;--ls:0em;--ws:0em;--ta:justify;--mx:26px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 [data-theme=sepia]{--bg:#f4ecd8;--fg:#5b4636;--mut:#9a8670;--bar:rgba(244,236,216,.76);--bd:rgba(91,70,54,.2);--acc:#a0642a}
 [data-theme=kindle]{--bg:#d9d6ce;--fg:#2a2a28;--mut:#76736b;--bar:rgba(217,214,206,.78);--bd:rgba(0,0,0,.16);--acc:#3d5a80}
 [data-theme=kindle] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
@@ -20,8 +21,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,'SF Pro Text',sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{position:fixed;inset:0}
-#stage{position:fixed;z-index:1;left:max(26px,env(safe-area-inset-left));right:max(26px,env(safe-area-inset-right));top:calc(var(--sat) + 28px);bottom:calc(var(--sab) + 46px);overflow:hidden}
-.pg{height:100%;overflow:hidden;font-size:var(--fs);line-height:1.7;font-family:var(--ff);text-align:justify;overflow-wrap:break-word;hyphens:manual}
+#stage{position:fixed;z-index:1;left:max(var(--mx),env(safe-area-inset-left));right:max(var(--mx),env(safe-area-inset-right));top:calc(var(--sat) + 28px);bottom:calc(var(--sab) + 46px);overflow:hidden}
+.pg{height:100%;overflow:hidden;font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);word-spacing:var(--ws);font-family:var(--ff);text-align:var(--ta);overflow-wrap:break-word;hyphens:manual}
 .pg p{margin:0 0 calc(var(--ps)*1em)}
 .pg p:last-child{margin-bottom:0}
 .ind .pg p.i{text-indent:1.6em}
@@ -68,6 +69,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:26px;background:var(--acc);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;margin-top:8px}
 .cta:active{opacity:.8}
 #prog{margin-top:6px;font-size:14px;color:var(--mut);min-height:20px;font-variant-numeric:tabular-nums}
+.pg b{font-weight:700}
+.sheet{max-height:calc(100dvh - var(--sat) - var(--sab) - 190px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#fonts{flex-wrap:wrap}#fonts button{flex:1 0 calc(25% - 8px);min-height:52px}
+.logo{width:76px;height:76px;filter:drop-shadow(0 6px 14px rgba(238,90,111,.35))}.mini{width:28px;height:28px;margin-left:6px;flex:none}
+#toast{position:fixed;z-index:70;left:50%;top:calc(var(--sat) + 14px);transform:translate(-50%,-30px);opacity:0;transition:.4s;padding:12px 18px;border-radius:16px;background:var(--bar);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);border:.5px solid var(--bd);font-size:14px;line-height:1.4;max-width:86vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -77,6 +84,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <div id="tap"></div>
 
 <div id="top" class="bar hide">
+  <svg class="mini" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ee5a6f"/><path d="M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z" fill="#fff"/></svg>
   <label class="btn" aria-label="Mở file PDF">📂<input type="file" id="f" accept="application/pdf,.pdf" hidden></label>
   <div id="ttl">Đọc PDF</div>
   <button class="btn" id="bSnd" aria-label="Âm thanh tập trung">🎧</button>
@@ -91,10 +99,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <div id="sAa" class="sheet">
   <div class="row" id="themes"></div>
   <div class="row" id="fonts"></div>
-  <label class="sl"><span>Cỡ chữ</span><input type="range" id="rSize" min="14" max="32" step="1"><b id="vSize"></b></label>
-  <label class="sl"><span>Khoảng cách đoạn</span><input type="range" id="rPs" min="0" max="2" step=".1"><b id="vPs"></b></label>
-  <label class="sl"><span>Ánh sáng ấm</span><input type="range" id="rWarm" min="0" max="60" step="1"><b id="vWarm"></b></label>
-  <div class="sl"><span style="width:auto">Thụt đầu dòng</span><label class="sw"><input type="checkbox" id="cInd"><i></i></label></div>
+  <div id="sl"></div>
+  <div class="sl"><span style="width:auto">Nhắc nghỉ mắt sau</span></div>
+  <div class="row" id="brk"></div>
 </div>
 
 <div id="sSnd" class="sheet">
@@ -108,12 +115,14 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 </div>
 
 <div id="welcome">
-  <h1>Đọc PDF</h1>
+  <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="1" stop-color="#ee5a6f"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z" fill="#fff"/><path d="M32 20v26" stroke="#ee5a6f" stroke-width="2.5"/></svg>
+  <h1>Lật Trang</h1>
   <p>Chọn một file PDF để đọc từng trang như Kindle: không cuộn, chạm mép để lật, chạm giữa để mở thanh công cụ.</p>
   <label class="cta" for="f2">Chọn file PDF<input type="file" id="f2" accept="application/pdf,.pdf" hidden></label>
   <div id="prog"></div>
 </div>
 <div id="warm"></div>
+<div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -151,21 +160,36 @@ function fixVN(s){
   return out.map(t=>t.raw!==undefined?t.raw:t.l+t.c+t.t).join(' ');
 }
 
-/* ---------- 2. Trích xuất text từ PDF ---------- */
-async function extract(pdf,onP){
-  const paras=[];let buf='',off=0;
-  const flush=()=>{const t=fixVN(buf.replace(/\s+/g,' ').trim());if(t){paras.push({t,off});off+=t.length+1}buf=''};
+/* ---------- 2. Thu thập dòng chữ, loại đầu/chân trang, ghép đoạn ---------- */
+async function collect(pdf,onP){
+  const pgs=[];
   for(let n=1;n<=pdf.numPages;n++){
-    const tc=await (await pdf.getPage(n)).getTextContent();
-    let lines=[],L=null;
+    const pg=await pdf.getPage(n),y0=pg.view[1],H=pg.view[3]-y0,tc=await pg.getTextContent();
+    const lines=[];let L=null;
     for(const it of tc.items){
       if(!it.str||(!L&&!it.str.trim()))continue;
       const x=it.transform[4],y=it.transform[5],h=it.height||Math.abs(it.transform[3])||10;
-      if(!L||Math.abs(y-L.y)>h*.5){L={y,x,h,s:'',end:x};lines.push(L)}
+      if(!L||Math.abs(y-L.y)>h*.5){L={y,x,h,s:'',end:x,f:1-(y-y0)/H};lines.push(L)}
       else if(x-L.end>h*.2&&!/^\s/.test(it.str)&&!/\s$/.test(L.s))L.s+=' ';
       L.s+=it.str;L.end=x+(it.width||0);
     }
-    lines=lines.filter((l,i)=>l.s.trim()&&!(/^\d{1,4}$/.test(l.s.trim())&&(i===0||i===lines.length-1)));
+    pgs.push(lines.filter(l=>l.s.trim()));onP(n,pdf.numPages);
+  }
+  return pgs;
+}
+// Dòng nằm ở mép trên/dưới trang và lặp lại ở >= 25% số trang (bỏ chữ số) => đầu/chân trang. Cũng bỏ số trang đơn lẻ.
+function noise(pgs){
+  const edge=l=>l.f<.08||l.f>.92,key=l=>l.s.toLowerCase().replace(/[\d\s\/.\-–|·•]+/g,'').slice(0,18),cnt={};
+  pgs.forEach(ls=>{const seen=new Set();ls.forEach(l=>{if(edge(l)){const k=key(l);if(k&&!seen.has(k)){seen.add(k);cnt[k]=(cnt[k]||0)+1}}})});
+  const th=Math.max(3,pgs.length*.25);
+  return l=>edge(l)&&(cnt[key(l)]>=th||/^\s*(trang\s*)?\d{1,4}(\s*\/\s*\d{1,4})?\s*$/i.test(l.s));
+}
+function assemble(){
+  const bad=S.hide?noise(RAW):()=>false,out=[];let buf='',off=0;
+  const flush=()=>{const t=fixVN(buf.replace(/\s+/g,' ').trim());if(t){out.push({t,off});off+=t.length+1}buf=''};
+  for(const all of RAW){
+    let lines=all.filter(l=>!bad(l));
+    lines=lines.filter((l,i)=>!(/^\d{1,4}$/.test(l.s.trim())&&(i===0||i===lines.length-1)));
     if(!lines.length)continue;
     const maxW=Math.max(...lines.map(l=>l.end-l.x)),minX=Math.min(...lines.map(l=>l.x));
     lines.forEach((l,i)=>{
@@ -176,43 +200,60 @@ async function extract(pdf,onP){
       if(brk)flush();
       buf+=(buf?' ':'')+l.s.trim();
     });
-    onP(n,pdf.numPages);
   }
-  flush();return paras;
+  flush();return out;
 }
 
 /* ---------- 3. Trạng thái & cài đặt ---------- */
 const THEMES=[['light','Sáng','#ffffff'],['sepia','Vàng dịu','#f4ecd8'],['kindle','Giấy nhám','#d9d6ce'],['dark','Tối','#1c1c1e'],['oled','OLED','#000000']];
-const FONTS={Merriweather:"'Merriweather',Georgia,serif",Lora:"'Lora',Georgia,serif",Montserrat:"'Montserrat',-apple-system,sans-serif",Inter:"'Inter',-apple-system,sans-serif"};
-const S=Object.assign({theme:'light',font:'Merriweather',size:19,ps:.6,indent:true,warm:0,vol:.5},ld('pdfr:set',{}));
-let paras=[],pages=[],cur=0,total=0,bookId='',savedOff=0,ui=false,ptok=0;
+const FONTS={Merriweather:"'Merriweather',Georgia,serif",Literata:"'Literata',Georgia,serif",'Source Serif 4':"'Source Serif 4',Georgia,serif",Lora:"'Lora',Georgia,serif",'Be Vietnam Pro':"'Be Vietnam Pro',-apple-system,sans-serif",Lexend:"'Lexend',-apple-system,sans-serif",Inter:"'Inter',-apple-system,sans-serif",Montserrat:"'Montserrat',-apple-system,sans-serif"};
+const SL=[['size','Cỡ chữ',14,32,1,v=>v+'px'],['lh','Giãn dòng',1.3,2.3,.05,v=>(+v).toFixed(2)],['ls','Giãn chữ',-.02,.12,.01,v=>(+v).toFixed(2)+'em'],['ws','Giãn từ',0,.5,.05,v=>(+v).toFixed(2)+'em'],['mx','Lề',12,48,2,v=>v+'px'],['ps','Giãn đoạn',0,2,.1,v=>(+v).toFixed(1)],['warm','Ánh sáng ấm',0,60,1,v=>v+'%']];
+const SW=[['indent','Thụt đầu dòng'],['just','Canh đều hai bên'],['hide','Ẩn đầu/chân trang'],['bion','Đọc nhanh (đậm đầu từ)']];
+const S=Object.assign({theme:'light',font:'Merriweather',size:19,ps:.6,indent:true,warm:0,vol:.5,lh:1.7,ls:0,ws:0,mx:26,just:true,hide:true,bion:false,brk:0},ld('pdfr:set',{}));
+let RAW=[],paras=[],pages=[],cur=0,total=0,bookId='',savedOff=0,ui=false,ptok=0,rd=0,brkT=0,sndKind='';
 const stage=$('#stage'),M=$('#measure');
+const bion=t=>t.replace(/\p{L}+|[&<>]/gu,m=>/[&<>]/.test(m)?esc(m):'<b>'+m.slice(0,Math.max(1,Math.ceil(m.length*.4)))+'</b>'+m.slice(Math.max(1,Math.ceil(m.length*.4))));
+const set=(el,t)=>{el.innerHTML=S.bion?bion(t):esc(t)};
+const stat=()=>{if(pages.length)$('#bl1').textContent='Trang '+(cur+1)+'/'+pages.length+' · đã đọc '+Math.floor(rd/60)+' phút'};
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),5500)};
 
 $('#themes').innerHTML=THEMES.map(t=>`<button data-v="${t[0]}"><i style="background:${t[2]}"></i><small>${t[1]}</small></button>`).join('');
-$('#fonts').innerHTML=Object.keys(FONTS).map(f=>`<button data-v="${f}" style="font-family:${FONTS[f]}"><b>Aa</b><small>${f}</small></button>`).join('');
+$('#fonts').innerHTML=Object.keys(FONTS).map(f=>`<button data-v="${f}" style="font-family:${FONTS[f]}"><b>Aa</b><small>${f.replace(' Pro','').replace(' 4','')}</small></button>`).join('');
+$('#sl').innerHTML=SL.map(([k,n,a,b,st])=>`<label class="sl"><span>${n}</span><input type="range" id="r_${k}" min="${a}" max="${b}" step="${st}"><b id="v_${k}"></b></label>`).join('')+SW.map(([k,n])=>`<div class="sl"><span style="width:auto">${n}</span><label class="sw"><input type="checkbox" id="c_${k}"><i></i></label></div>`).join('');
+$('#brk').innerHTML=[[0,'Tắt'],[15,'15′'],[20,'20′'],[30,'30′']].map(([v,n])=>`<button data-v="${v}"><b style="font-size:15px">${n}</b></button>`).join('');
 
 function apply(){
-  const r=document.documentElement,c=THEMES.find(t=>t[0]===S.theme)[2];
+  const r=document.documentElement,st=r.style,c=THEMES.find(t=>t[0]===S.theme)[2];
   r.dataset.theme=S.theme;
-  r.style.setProperty('--fs',S.size+'px');r.style.setProperty('--ps',S.ps);r.style.setProperty('--ff',FONTS[S.font]);
+  st.setProperty('--fs',S.size+'px');st.setProperty('--ps',S.ps);st.setProperty('--ff',FONTS[S.font]);st.setProperty('--lh',S.lh);
+  st.setProperty('--ls',S.ls+'em');st.setProperty('--ws',S.ws+'em');st.setProperty('--mx',S.mx+'px');st.setProperty('--ta',S.just?'justify':'left');
   r.classList.toggle('ind',S.indent);
   const m=document.createElement('meta');m.name='theme-color';m.id='tc';m.content=c;$('#tc').replaceWith(m); // OLED => #000000
   $('#warm').style.opacity=S.warm/100;
   document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.theme));
   document.querySelectorAll('#fonts button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.font));
   document.querySelectorAll('#snds button').forEach(b=>b.classList.toggle('on',b.dataset.v===sndKind));
-  $('#vSize').textContent=S.size+'px';$('#vPs').textContent=S.ps.toFixed(1);$('#vWarm').textContent=S.warm+'%';
+  document.querySelectorAll('#brk button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.brk));
+  SL.forEach(x=>{$('#v_'+x[0]).textContent=x[5](S[x[0]])});
   sv('pdfr:set',S);
 }
-let sndKind='';
 let rt;const rp=()=>{clearTimeout(rt);rt=setTimeout(paginate,260)};
+function rebuild(){ // bật/tắt ẩn đầu-chân trang: ghép lại đoạn văn, giữ vị trí theo tỉ lệ
+  if(!RAW.length)return;
+  const tot=paras.length?paras[paras.length-1].off:1,r=pages[cur]?pages[cur].start/tot:0;
+  paras=assemble();savedOff=Math.floor(r*(paras.length?paras[paras.length-1].off:1));pages=[];cur=0;paginate();
+}
 $('#themes').onclick=e=>{const b=e.target.closest('button');if(b){S.theme=b.dataset.v;apply()}};
 $('#fonts').onclick=e=>{const b=e.target.closest('button');if(b){S.font=b.dataset.v;apply();rp()}};
-$('#rSize').value=S.size;$('#rSize').oninput=e=>{S.size=+e.target.value;apply();rp()};
-$('#rPs').value=S.ps;$('#rPs').oninput=e=>{S.ps=+e.target.value;apply();rp()};
-$('#rWarm').value=S.warm;$('#rWarm').oninput=e=>{S.warm=+e.target.value;apply()};
-$('#cInd').checked=S.indent;$('#cInd').onchange=e=>{S.indent=e.target.checked;apply();rp()};
+$('#brk').onclick=e=>{const b=e.target.closest('button');if(b){S.brk=+b.dataset.v;brkT=0;apply()}};
+SL.forEach(([k])=>{const e=$('#r_'+k);e.value=S[k];e.oninput=()=>{S[k]=+e.value;apply();if(k!=='warm')rp()}});
+SW.forEach(([k])=>{const e=$('#c_'+k);e.checked=S[k];e.onchange=()=>{S[k]=e.checked;apply();k==='hide'?rebuild():rp()}});
 window.addEventListener('resize',rp);
+setInterval(()=>{ // đếm thời gian đọc thật + nhắc nghỉ mắt
+  if(!paras.length||document.hidden)return;
+  rd+=15;brkT+=15;stat();
+  if(S.brk&&brkT>=S.brk*60){brkT=0;toast('Bạn đã đọc liền '+S.brk+' phút. Nhìn xa 20 giây, vươn vai hoặc uống ngụm nước nhé 👀')}
+},15000);
 
 /* ---------- 4. Phân trang vừa khít màn hình ---------- */
 async function paginate(){
@@ -229,14 +270,14 @@ async function paginate(){
       const el=document.createElement('p');M.appendChild(el);
       if(first)el.className='i';
       const lim=Math.min(w.length-pos,600);let k=lim;
-      el.textContent=w.slice(pos,pos+lim).join(' ');
+      set(el,w.slice(pos,pos+lim).join(' '));
       if(!fits()){
         let lo=0,hi=lim-1;
-        while(lo<hi){const mid=(lo+hi+1)>>1;el.textContent=w.slice(pos,pos+mid).join(' ');if(fits())lo=mid;else hi=mid-1}
+        while(lo<hi){const mid=(lo+hi+1)>>1;set(el,w.slice(pos,pos+mid).join(' '));if(fits())lo=mid;else hi=mid-1}
         k=lo;
         if(k===0){if(segs.length){M.removeChild(el);flush();continue}k=1}
       }
-      const txt=w.slice(pos,pos+k).join(' ');el.textContent=txt;
+      const txt=w.slice(pos,pos+k).join(' ');set(el,txt);
       segs.push({t:txt,i:first,off:P.off+(pos?w.slice(0,pos).join(' ').length+1:0)});
       wc+=k;pos+=k;first=false;
       if(pos<w.length)flush();
@@ -253,10 +294,10 @@ async function paginate(){
 const fmt=m=>m>=60?Math.floor(m/60)+' giờ '+(m%60)+' phút':m+' phút';
 function render(d){
   const p=pages[cur];if(!p)return;
-  stage.innerHTML='<div class="pg'+(d>0?' fn':d<0?' fp':'')+'">'+p.segs.map(s=>`<p${s.i?' class="i"':''}>${esc(s.t)}</p>`).join('')+'</div>';
+  stage.innerHTML='<div class="pg'+(d>0?' fn':d<0?' fp':'')+'">'+p.segs.map(s=>`<p${s.i?' class="i"':''}>${S.bion?bion(s.t):esc(s.t)}</p>`).join('')+'</div>';
   const done=p.cw+p.w,pct=Math.min(100,Math.floor(done/total*100)),left=Math.max(0,Math.ceil((total-done)/200));
   const info=`Trang ${cur+1}/${pages.length} · ${pct}% · còn ~${fmt(left)}`;
-  $('#foot').textContent=info;$('#bl1').textContent='Trang '+(cur+1)+'/'+pages.length;$('#bl2').textContent=pct+'% · còn ~'+fmt(left);
+  $('#foot').textContent=info;stat();$('#bl2').textContent=pct+'% · còn ~'+fmt(left);
   $('#seek').value=cur;
   if(bookId)sv('pdfr:b:'+bookId,{off:p.start,page:cur+1});
 }
@@ -320,7 +361,7 @@ async function open(file){
   try{
     await initWorker();
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-    paras=await extract(pdf,(n,t)=>{pr.textContent=`Đang đọc trang ${n}/${t}…`});
+    RAW=await collect(pdf,(n,t)=>{pr.textContent=`Đang đọc trang ${n}/${t}…`});paras=assemble();
     if(!paras.length){pr.textContent='File này không có lớp chữ (có thể là PDF scan). Hãy thử file khác.';return}
     bookId=file.name+'|'+file.size+'|'+file.lastModified;
     savedOff=ld('pdfr:b:'+bookId,{off:0}).off||0;pages=[];cur=0;
