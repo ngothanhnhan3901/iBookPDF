@@ -77,6 +77,19 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .logo{width:76px;height:76px;filter:drop-shadow(0 6px 14px rgba(238,90,111,.35))}.mini{width:28px;height:28px;margin-left:6px;flex:none}
 #toast{position:fixed;z-index:70;left:50%;top:calc(var(--sat) + 14px);transform:translate(-50%,-30px);opacity:0;transition:.4s;padding:12px 18px;border-radius:16px;background:var(--bar);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);border:.5px solid var(--bd);font-size:14px;line-height:1.4;max-width:86vw;text-align:center;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#lib{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 10px) 18px calc(var(--sab) + 28px)}
+#lh{display:flex;align-items:center;gap:10px;padding:10px 0 12px}#lh h2{flex:1;margin:0;font:700 32px var(--ff)}#lh .mini{margin:0}
+.cta.sm{min-height:40px;padding:0 16px;font-size:15px;margin:0}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+.cv{position:relative;aspect-ratio:2/3;border-radius:6px;background:#3a3a44 center/cover no-repeat;box-shadow:0 6px 16px rgba(0,0,0,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font:600 14px var(--ff);color:#fff;cursor:pointer}
+.cv:active{transform:scale(.98)}
+.cv i{z-index:1;position:absolute;left:0;bottom:0;height:5px;background:#0a84ff;border-radius:0 3px 3px 0}
+.cv:after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.25);z-index:-0}
+.bm{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bm em{font-style:normal;font-size:13px;font-weight:600;padding:4px 10px;border-radius:12px;background:rgba(10,132,255,.2);color:var(--acc)}
+.dl{border:0;background:none;color:var(--acc);font:700 20px Inter,sans-serif;min-width:48px;min-height:38px;letter-spacing:1px;cursor:pointer}.dl.c{color:#ff453a;font-size:14px;letter-spacing:0}
+#empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px}
+#empty h1{margin:0;font:700 30px var(--ff)}#empty p{margin:0;max-width:300px;color:var(--mut);font-size:15px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -86,8 +99,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <div id="tap"></div>
 
 <div id="top" class="bar hide">
-  <svg class="mini" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ee5a6f"/><path d="M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z" fill="#fff"/></svg>
-  <label class="btn" aria-label="Mở file PDF">📂<input type="file" id="f" accept="application/pdf,.pdf" hidden></label>
+  <button class="btn" id="bLib" aria-label="Thư viện" style="font-size:16px;padding:0 10px">‹ Thư viện</button>
   <div id="ttl">Đọc PDF</div>
   <button class="btn" id="bSnd" aria-label="Âm thanh tập trung">🎧</button>
   <button class="btn" id="bAa" aria-label="Giao diện đọc">Aa</button>
@@ -116,12 +128,20 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
   <label class="sl"><span>Âm lượng</span><input type="range" id="rVol" min="0.05" max="1" step=".05"></label>
 </div>
 
-<div id="welcome">
-  <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="1" stop-color="#ee5a6f"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z" fill="#fff"/><path d="M32 20v26" stroke="#ee5a6f" stroke-width="2.5"/></svg>
-  <h1>iBookPDF</h1>
-  <p>Chọn một file PDF để đọc từng trang như Kindle: không cuộn, chạm mép để lật, chạm giữa để mở thanh công cụ.</p>
-  <label class="cta" for="f2">Chọn file PDF<input type="file" id="f2" accept="application/pdf,.pdf" hidden></label>
+<div id="lib">
+  <div id="lh">
+    <svg class="mini" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ee5a6f"/><path d="M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z" fill="#fff"/></svg>
+    <h2>Thư viện</h2>
+    <label class="cta sm" for="f2">＋ Thêm<input type="file" id="f2" accept="application/pdf,.pdf" multiple hidden></label>
+  </div>
   <div id="prog"></div>
+  <div id="empty">
+    <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f43"/><stop offset="1" stop-color="#ee5a6f"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lg)"/><path d="M32 20c-5-3-11-3-17-1v26c6-2 12-2 17 1 5-3 11-3 17-1V19c-6-2-12-2-17 1z" fill="#fff"/><path d="M32 20v26" stroke="#ee5a6f" stroke-width="2.5"/></svg>
+    <h1>iBookPDF</h1>
+    <p>Thêm sách PDF vào thư viện để đọc từng trang như Kindle. Sách được lưu trong máy, lần sau mở lại là đọc tiếp.</p>
+    <label class="cta" for="f2">Thêm sách PDF</label>
+  </div>
+  <div id="grid"></div>
 </div>
 <div id="warm"></div>
 <div id="toast"></div>
@@ -301,7 +321,7 @@ function render(d){
   const info=`Trang ${cur+1}/${pages.length} · ${pct}% · còn ~${fmt(left)}`;
   $('#foot').textContent=info;stat();$('#bl2').textContent=pct+'% · còn ~'+fmt(left);
   $('#seek').value=cur;
-  if(bookId)sv('pdfr:b:'+bookId,{off:p.start,page:cur+1});
+  if(bookId)sv('pdfr:b:'+bookId,{off:p.start,page:cur+1,pct,t:Date.now()});
 }
 function go(d){const n=Math.max(0,Math.min(pages.length-1,cur+d));if(n!==cur){cur=n;render(d)}}
 $('#seek').oninput=e=>{cur=+e.target.value;render(0)};
@@ -370,11 +390,56 @@ async function open(file){
     $('#ttl').textContent=file.name.replace(/\.pdf$/i,'');
     pr.textContent='Đang chia trang…';
     await paginate();
-    $('#welcome').style.display='none';toggleUI(false);
+    $('#lib').style.display='none';$('#prog').textContent='';toggleUI(false);
   }catch(err){pr.textContent='Không mở được file: '+(err&&err.message||err)}
 }
-$('#f').onchange=e=>{open(e.target.files[0]);e.target.value=''};
-$('#f2').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+/* ---------- 9. Thư viện (IndexedDB): bìa, % tiến trình, nhãn MỚI ---------- */
+const db=new Promise((res,rej)=>{try{const r=indexedDB.open('ibookpdf',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('f',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+db.catch(()=>{});
+const tx=async(st,mode,fn)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})};
+const dbAll=()=>tx('m','readonly',s=>s.getAll()),dbGet=(st,id)=>tx(st,'readonly',s=>s.get(id)),dbPut=(st,r)=>tx(st,'readwrite',s=>s.put(r)),dbDel=(st,id)=>tx(st,'readwrite',s=>s.delete(id));
+let LIB=[];
+async function addBook(f){
+  const id=f.name+'|'+f.size+'|'+f.lastModified;let cover='';
+  try{
+    await initWorker();
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:320/v0.width}),c=document.createElement('canvas');
+    c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    cover=c.toDataURL('image/jpeg',.8);pdf.destroy();
+  }catch(e){}
+  await dbPut('f',{id,file:f});
+  await dbPut('m',{id,name:f.name.replace(/\.pdf$/i,''),cover,size:f.size,added:Date.now()});
+}
+async function showLib(){
+  $('#lib').style.display='flex';toggleUI(false);
+  try{LIB=await dbAll()}catch(e){LIB=[]}
+  const st=r=>ld('pdfr:b:'+r.id,null);
+  LIB.sort((a,b)=>((st(b)||{}).t||b.added)-((st(a)||{}).t||a.added));
+  $('#empty').style.display=LIB.length?'none':'flex';
+  $('#grid').innerHTML=LIB.map((r,i)=>{const s=st(r),pct=s&&s.pct||0;
+    return `<div class="bk" data-i="${i}"><div class="cv" style="${r.cover?'background-image:url('+r.cover+')':''}">${r.cover?'':'<span>'+esc(r.name)+'</span>'}${pct?'<i style="width:'+pct+'%"></i>':''}</div><div class="bm">${s?'<span>'+pct+'%</span>':'<em>MỚI</em>'}<button class="dl" aria-label="Xoá sách">•••</button></div></div>`}).join('');
+}
+$('#grid').onclick=async e=>{
+  const bk=e.target.closest('.bk');if(!bk)return;const r=LIB[+bk.dataset.i],b=e.target.closest('.dl');
+  if(b){
+    if(!b.classList.contains('c')){b.classList.add('c');b.textContent='Xoá?';setTimeout(()=>{b.classList.remove('c');b.textContent='•••'},3000);return}
+    try{await dbDel('m',r.id);await dbDel('f',r.id)}catch(x){}
+    try{localStorage.removeItem('pdfr:b:'+r.id)}catch(x){}
+    showLib();return;
+  }
+  $('#prog').textContent='Đang mở '+r.name+'…';
+  try{const f=await dbGet('f',r.id);open(f.file)}catch(x){$('#prog').textContent='Không đọc được sách đã lưu, hãy thêm lại file.'}
+};
+$('#f2').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';const pr=$('#prog');
+  for(const f of fs){pr.textContent='Đang thêm '+f.name+'…';try{await addBook(f)}catch(x){}}
+  pr.textContent='';
+  fs.length===1?open(fs[0]):showLib();
+};
+$('#bLib').onclick=showLib;
+showLib();
+
 apply();
 document.fonts&&document.fonts.ready.then(()=>{if(paras.length)rp()});
 })();
