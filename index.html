@@ -90,6 +90,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .dl{border:0;background:none;color:var(--acc);font:700 20px Inter,sans-serif;min-width:48px;min-height:38px;letter-spacing:1px;cursor:pointer}.dl.c{color:#ff453a;font-size:14px;letter-spacing:0}
 #empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px}
 #empty h1{margin:0;font:700 30px var(--ff)}#empty p{margin:0;max-width:300px;color:var(--mut);font-size:15px;line-height:1.5}
+.cv:before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.14) 55%,transparent)}
+.cv.gen{flex-direction:column;align-items:stretch;justify-content:space-between;text-align:left;padding:18px 12px 14px 20px;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 .5px rgba(255,255,255,.18)}
+.cv.gen b{font:700 19px/1.22 var(--ff);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cv.gen small{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
 </style>
 </head>
 <body>
@@ -398,18 +402,25 @@ const db=new Promise((res,rej)=>{try{const r=indexedDB.open('ibookpdf',1);r.onup
 db.catch(()=>{});
 const tx=async(st,mode,fn)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})};
 const dbAll=()=>tx('m','readonly',s=>s.getAll()),dbGet=(st,id)=>tx(st,'readonly',s=>s.get(id)),dbPut=(st,r)=>tx(st,'readwrite',s=>s.put(r)),dbDel=(st,id)=>tx(st,'readwrite',s=>s.delete(id));
+const PAL=[['#5e5ce6','#2f2d9e'],['#ff375f','#a8123a'],['#ff9f0a','#b85500'],['#30b0c7','#0a5f73'],['#34c759','#17702f'],['#bf5af2','#742aa6'],['#ff6482','#b22f52'],['#64748b','#2b3442']];
 let LIB=[];
 async function addBook(f){
-  const id=f.name+'|'+f.size+'|'+f.lastModified;let cover='';
+  const id=f.name+'|'+f.size+'|'+f.lastModified;let cover='',title='',author='';
   try{
     await initWorker();
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
     const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:320/v0.width}),c=document.createElement('canvas');
     c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-    cover=c.toDataURL('image/jpeg',.8);pdf.destroy();
+    // bìa trắng/trơn (trang tiêu đề chỉ có chữ) => để trống, dùng bìa tự tạo kiểu Apple
+    const g=document.createElement('canvas');g.width=16;g.height=24;const gx=g.getContext('2d');gx.drawImage(c,0,0,16,24);
+    const d=gx.getImageData(0,0,16,24).data,Ls=[];for(let i=0;i<d.length;i+=4)Ls.push((d[i]+d[i+1]+d[i+2])/3);
+    const mean=Ls.reduce((a,b)=>a+b,0)/Ls.length;
+    cover=Ls.filter(l=>Math.abs(l-mean)<14).length/Ls.length>.93?'':c.toDataURL('image/jpeg',.8);
+    try{const md=(await pdf.getMetadata()).info||{};if(md.Title&&md.Title.length>2&&md.Title.length<90&&!/^(microsoft|untitled|document|bản sao)/i.test(md.Title))title=md.Title.trim();author=(md.Author||'').trim().slice(0,60)}catch(e){}
+    pdf.destroy();
   }catch(e){}
   await dbPut('f',{id,file:f});
-  await dbPut('m',{id,name:f.name.replace(/\.pdf$/i,''),cover,size:f.size,added:Date.now()});
+  await dbPut('m',{id,name:f.name.replace(/\.pdf$/i,''),title,author,cover,size:f.size,added:Date.now()});
 }
 async function showLib(){
   $('#lib').style.display='flex';toggleUI(false);
@@ -417,8 +428,8 @@ async function showLib(){
   const st=r=>ld('pdfr:b:'+r.id,null);
   LIB.sort((a,b)=>((st(b)||{}).t||b.added)-((st(a)||{}).t||a.added));
   $('#empty').style.display=LIB.length?'none':'flex';
-  $('#grid').innerHTML=LIB.map((r,i)=>{const s=st(r),pct=s&&s.pct||0;
-    return `<div class="bk" data-i="${i}"><div class="cv" style="${r.cover?'background-image:url('+r.cover+')':''}">${r.cover?'':'<span>'+esc(r.name)+'</span>'}${pct?'<i style="width:'+pct+'%"></i>':''}</div><div class="bm">${s?'<span>'+pct+'%</span>':'<em>MỚI</em>'}<button class="dl" aria-label="Xoá sách">•••</button></div></div>`}).join('');
+  $('#grid').innerHTML=LIB.map((r,i)=>{const s=st(r),pct=s&&s.pct||0,gen=!r.cover,pl=PAL[[...r.name].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+    return `<div class="bk" data-i="${i}"><div class="cv${gen?' gen':''}" style="${gen?'background:linear-gradient(160deg,'+pl[0]+','+pl[1]+')':'background-image:url('+r.cover+')'}">${gen?'<b>'+esc(r.title||r.name)+'</b><small>'+esc(r.author||'')+'</small>':''}${pct?'<i style="width:'+pct+'%"></i>':''}</div><div class="bm">${s?'<span>'+pct+'%</span>':'<em>MỚI</em>'}<button class="dl" aria-label="Xoá sách">•••</button></div></div>`}).join('');
 }
 $('#grid').onclick=async e=>{
   const bk=e.target.closest('.bk');if(!bk)return;const r=LIB[+bk.dataset.i],b=e.target.closest('.dl');
